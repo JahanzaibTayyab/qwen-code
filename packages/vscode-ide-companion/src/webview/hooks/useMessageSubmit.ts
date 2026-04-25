@@ -100,20 +100,20 @@ export const useMessageSubmit = ({
         return;
       }
 
-      // Handle /login command - show inline loading while extension authenticates
-      if (textToSend.trim() === '/login') {
+      // Handle /auth (and its legacy alias /login) — trigger interactive
+      // auth flow directly in the extension instead of sending the command
+      // to the agent.
+      const trimmedInput = textToSend.trim();
+      if (trimmedInput === '/auth' || trimmedInput === '/login') {
         setInputText('');
         if (inputFieldRef.current) {
-          // Use a zero-width space to maintain the height of the contentEditable element
           inputFieldRef.current.textContent = '\u200B';
-          // Set the data-empty attribute to show the placeholder
           inputFieldRef.current.setAttribute('data-empty', 'true');
         }
         vscode.postMessage({
           type: 'auth',
           data: {},
         });
-        // Show a friendly loading message in the chat while authenticating
         try {
           messageHandling.setWaitingForResponse('Authenticating Qwen Code...');
         } catch (_err) {
